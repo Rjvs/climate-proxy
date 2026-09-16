@@ -13,7 +13,7 @@ from .diagnostic import ENTITY_DESCRIPTIONS as DIAGNOSTIC_DESCRIPTIONS, ClimateP
 if TYPE_CHECKING:
     from custom_components.climate_proxy.data import ClimateProxyConfigEntry
     from homeassistant.core import HomeAssistant
-    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 # Combine all entity descriptions from different modules
 ENTITY_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
@@ -25,7 +25,7 @@ ENTITY_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ClimateProxyConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
     # Add air quality sensors

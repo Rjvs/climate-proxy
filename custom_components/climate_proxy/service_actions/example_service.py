@@ -5,13 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from custom_components.climate_proxy.const import LOGGER
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
 if TYPE_CHECKING:
     from custom_components.climate_proxy.data import ClimateProxyConfigEntry
-    from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse
+    from homeassistant.core import HomeAssistant, ServiceCall
+    from homeassistant.util.json import JsonObjectType
 
 
 async def async_handle_example_action(
@@ -61,7 +60,7 @@ async def async_handle_reload_data(
     hass: HomeAssistant,
     entry: ClimateProxyConfigEntry,
     call: ServiceCall,
-) -> ServiceResponse:
+) -> JsonObjectType:
     """
     Handle the reload_data service call with response data.
 
@@ -74,45 +73,40 @@ async def async_handle_reload_data(
         call: Service call data
 
     Returns:
-        ServiceResponse: Dictionary with refresh status, timestamp, and data summary
+        A JSON-serialisable summary of the refresh for this config entry.
     """
-    LOGGER.info("Reload data service called")
+    LOGGER.debug("Reload data service called for %s", entry.entry_id)
 
-    # Access the coordinator and trigger a refresh
     coordinator = entry.runtime_data.coordinator
     start_time = dt_util.now()
 
-    try:
-        await coordinator.async_request_refresh()
-    except (UpdateFailed, ConfigEntryAuthFailed, ConfigEntryNotReady) as exception:
-        LOGGER.exception("Failed to reload data: %s", exception)
-        # Return error response instead of raising
-        return {
-            "status": "error",
-            "timestamp": dt_util.now().isoformat(),
-            "error": str(exception),
-            "error_type": type(exception).__name__,
-        }
+    # async_refresh() awaits the actual fetch (unlike the debounced
+    # async_request_refresh()) and records failures on the coordinator rather than
+    # raising, so the response can report them.
+    await coordinator.async_refresh()
+
+    end_time = dt_util.now()
+    duration_ms = round((end_time - start_time).total_seconds() * 1000, 2)
+
+    result: JsonObjectType = {
+        "entry_id": entry.entry_id,
+        "title": entry.title,
+        "status": "success" if coordinator.last_update_success else "error",
+        "timestamp": end_time.isoformat(),
+        "duration_ms": duration_ms,
+        "record_count": len(coordinator.data) if isinstance(coordinator.data, dict) else 0,
+    }
+
+    if not coordinator.last_update_success:
+        exception = coordinator.last_exception
+        result["error"] = str(exception) if exception else "Unknown error"
+        result["error_type"] = type(exception).__name__ if exception else None
+        LOGGER.warning("Data reload failed for %s: %s", entry.entry_id, result["error"])
     else:
-        end_time = dt_util.now()
-        duration_ms = (end_time - start_time).total_seconds() * 1000
-
-        # Count records in coordinator data
-        data_size = len(str(coordinator.data)) if coordinator.data else 0
-        record_count = len(coordinator.data) if isinstance(coordinator.data, dict) else 0
-
-        response_data: ServiceResponse = {
-            "status": "success",
-            "timestamp": end_time.isoformat(),
-            "duration_ms": round(duration_ms, 2),
-            "record_count": record_count,
-            "data_size_bytes": data_size,
-            "last_update_success": coordinator.last_update_success,
-        }
-
-        LOGGER.info(
-            "Data reload completed successfully in %.2fms with %d records",
+        LOGGER.debug(
+            "Data reload completed in %.2fms with %d records",
             duration_ms,
-            record_count,
+            result["record_count"],
         )
-        return response_data
+
+    return result

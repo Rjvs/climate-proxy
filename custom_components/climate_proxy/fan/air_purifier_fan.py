@@ -22,13 +22,12 @@ ENTITY_DESCRIPTIONS = (
     FanEntityDescription(
         key="air_purifier",
         translation_key="air_purifier",
-        icon="mdi:air-purifier",
         has_entity_name=True,
     ),
 )
 
 
-class ClimateProxyFan(FanEntity, ClimateProxyEntity):
+class ClimateProxyFan(ClimateProxyEntity, FanEntity):
     """
     Air purifier fan entity.
 
@@ -91,10 +90,9 @@ class ClimateProxyFan(FanEntity, ClimateProxyEntity):
             # Store in coordinator data for select entity to read
             # This creates a link: when you change the fan speed here,
             # the fan_speed select entity will also update
-            self.coordinator.data["demo_fan_speed"] = speed_name
-
-            # Request coordinator refresh - simulates: API call → device updates → fetch new state
-            await self.coordinator.async_request_refresh()
+            self.coordinator.async_set_updated_data(
+                {**self.coordinator.data, "demo_fan_speed": speed_name},
+            )
 
             LOGGER.debug("Fan speed set to %s (%d%%)", speed_name, percentage)
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from custom_components.climate_proxy.const import ATTRIBUTION
+from custom_components.climate_proxy.const import ATTRIBUTION, MANUFACTURER
 from custom_components.climate_proxy.coordinator import ClimateProxyDataUpdateCoordinator
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -57,6 +57,9 @@ class ClimateProxyEntity(CoordinatorEntity[ClimateProxyDataUpdateCoordinator]):
         self.entity_description = entity_description
         # Include entity description key in unique_id to support multiple entities
         self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{entity_description.key}"
+        # coordinator.data is None until the first successful refresh and is not
+        # guaranteed to be a mapping, so never index into it unguarded here.
+        data = coordinator.data if isinstance(coordinator.data, dict) else {}
         self._attr_device_info = DeviceInfo(
             identifiers={
                 (
@@ -65,6 +68,6 @@ class ClimateProxyEntity(CoordinatorEntity[ClimateProxyDataUpdateCoordinator]):
                 ),
             },
             name=coordinator.config_entry.title,
-            manufacturer=coordinator.config_entry.domain,
-            model=coordinator.data.get("model", "Unknown"),
+            manufacturer=MANUFACTURER,
+            model=data.get("model"),
         )

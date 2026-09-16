@@ -30,7 +30,12 @@
       "unknown": "Unknown error occurred."
     },
     "abort": {
-      "already_configured": "This entry is already configured."
+      "already_configured": "This entry is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Re-configuration was successful.",
+      "unique_id_mismatch": "The credentials you entered belong to a different account than the one being reconfigured.",
+      "wrong_account": "The credentials you entered belong to a different account. Re-authenticate with the original account.",
+      "already_in_progress": "Configuration flow is already in progress."
     }
   },
   "options": {
@@ -66,6 +71,15 @@
     },
     "number_set_failed": {
       "message": "Failed to set the target value."
+    },
+    "unexpected_response": {
+      "message": "The server returned an unexpected response."
+    },
+    "no_config_entry": {
+      "message": "Climate Device Proxy is not set up. Add the integration before calling this action."
+    },
+    "invalid_option": {
+      "message": "{option} is not a valid option for this entity."
     }
   },
   "entity": {
@@ -131,7 +145,7 @@
       "title": "Deprecated API Endpoint",
       "fix_flow": {
         "step": {
-          "init": {
+          "confirm": {
             "title": "Update API Endpoint",
             "description": "Your device is using API version {api_version} which is deprecated. Please update to v2 for continued support and new features.\n\nClick Submit to update your device to use the new API endpoint (v2). This will reload the integration."
           }
@@ -142,7 +156,7 @@
       "title": "Missing Configuration",
       "fix_flow": {
         "step": {
-          "init": {
+          "confirm": {
             "title": "Acknowledge Configuration Issue",
             "description": "Some configuration options are missing or invalid. Please reconfigure the integration to ensure proper operation.\n\nClick Submit to acknowledge this issue. You may need to reconfigure the integration if problems persist."
           }

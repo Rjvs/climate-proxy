@@ -101,6 +101,11 @@ class ClimateProxyApiClient:
         self._password = password
         self._session = session
 
+    @property
+    def has_credentials(self) -> bool:
+        """Return True if the client was configured with credentials."""
+        return bool(self._username and self._password)
+
     async def async_get_data(self) -> Any:
         """
         Get data from the API.
@@ -230,6 +235,11 @@ class ClimateProxyApiClient:
             raise ClimateProxyApiClientCommunicationError(
                 msg,
             ) from exception
+        except ClimateProxyApiClientError:
+            # Already a typed client error (e.g. the authentication error raised by
+            # _verify_response_or_raise). Re-raise unchanged so callers can still
+            # distinguish authentication failures and trigger the reauth flow.
+            raise
         except Exception as exception:
             msg = f"Something really wrong happened! - {exception}"
             raise ClimateProxyApiClientError(

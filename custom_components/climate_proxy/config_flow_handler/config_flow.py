@@ -12,10 +12,15 @@ https://developers.home-assistant.io/docs/config_entries_config_flow_handler
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from slugify import slugify
 
+from custom_components.climate_proxy.api import (
+    ClimateProxyApiClientAuthenticationError,
+    ClimateProxyApiClientCommunicationError,
+)
 from custom_components.climate_proxy.config_flow_handler.schemas import (
     get_reauth_schema,
     get_reconfigure_schema,
@@ -30,9 +35,9 @@ if TYPE_CHECKING:
     from custom_components.climate_proxy.config_flow_handler.options_flow import ClimateProxyOptionsFlow
 
 # Map exception types to error keys for user-facing messages
-ERROR_MAP = {
-    "ClimateProxyApiClientAuthenticationError": "auth",
-    "ClimateProxyApiClientCommunicationError": "connection",
+ERROR_MAP: dict[type[Exception], str] = {
+    ClimateProxyApiClientAuthenticationError: "auth",
+    ClimateProxyApiClientCommunicationError: "connection",
 }
 
 
@@ -146,6 +151,9 @@ class ClimateProxyConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception as exception:  # noqa: BLE001
                 errors["base"] = self._map_exception_to_error(exception)
             else:
+                await self.async_set_unique_id(slugify(user_input[CONF_USERNAME]))
+                self._abort_if_unique_id_mismatch()
+
                 return self.async_update_reload_and_abort(
                     entry,
                     data=user_input,
@@ -159,7 +167,7 @@ class ClimateProxyConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(
         self,
-        entry_data: dict[str, Any] | None = None,
+        entry_data: Mapping[str, Any],
     ) -> config_entries.ConfigFlowResult:
         """
         Handle reauthentication when credentials are invalid.
@@ -205,6 +213,9 @@ class ClimateProxyConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception as exception:  # noqa: BLE001
                 errors["base"] = self._map_exception_to_error(exception)
             else:
+                await self.async_set_unique_id(slugify(user_input[CONF_USERNAME]))
+                self._abort_if_unique_id_mismatch(reason="wrong_account")
+
                 return self.async_update_reload_and_abort(
                     entry,
                     data={**entry.data, **user_input},
@@ -231,8 +242,10 @@ class ClimateProxyConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
         """
         LOGGER.warning("Error in config flow: %s", exception)
-        exception_name = type(exception).__name__
-        return ERROR_MAP.get(exception_name, "unknown")
+        for exception_type, error_key in ERROR_MAP.items():
+            if isinstance(exception, exception_type):
+                return error_key
+        return "unknown"
 
 
 __all__ = ["ClimateProxyConfigFlowHandler"]

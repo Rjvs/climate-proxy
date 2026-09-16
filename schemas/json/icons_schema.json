@@ -1,61 +1,134 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Home Assistant Integration Icons (icons.json)",
-  "description": "JSON schema for the icons.json file in a Home Assistant integration. Supports defining icons for service actions (and optional collapsible sections) under the services key, and (legacy/custom) entity state icons under the entity key. See: https://developers.home-assistant.io/docs/dev_101_services/#icons",
+  "description": "JSON schema for the icons.json file in a Home Assistant integration. Mirrors the schema enforced by hassfest (script/hassfest/icons.py). See: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/icon-translations",
   "type": "object",
   "properties": {
-    "services": {
+    "config": { "$ref": "#/definitions/dataEntryIcons" },
+    "options": { "$ref": "#/definitions/dataEntryIcons" },
+    "issues": {
       "type": "object",
-      "description": "Service action icon definitions mapped by service action name.",
+      "description": "Icons for repair issue fix flows, keyed by issue id.",
       "additionalProperties": {
         "type": "object",
-        "description": "Icon definition for a single service action.",
-        "properties": {
-          "service": {
-            "$ref": "#/definitions/icon",
-            "description": "Icon (mdi:) to represent the service action in UI editors."
-          },
-          "sections": {
-            "type": "object",
-            "description": "Optional mapping of collapsible section keys to icons.",
-            "additionalProperties": {
-              "$ref": "#/definitions/icon"
-            }
-          }
-        },
-        "required": ["service"],
+        "properties": { "fix_flow": { "$ref": "#/definitions/dataEntryIcons" } },
         "additionalProperties": false
       }
     },
     "entity": {
       "type": "object",
-      "description": "(Optional) Entity icon overrides by domain and translation_key (custom pattern used by some integrations). Each translation_key object can define state icon mappings.",
+      "description": "Entity icons by platform domain, then by entity_description.translation_key.",
       "additionalProperties": {
         "type": "object",
-        "description": "Entity domain (e.g. sensor, switch).",
-        "additionalProperties": {
-          "type": "object",
-          "description": "Translation key for the entity (matches entity_description.translation_key).",
-          "properties": {
-            "state": {
-              "type": "object",
-              "description": "Mapping of raw state values to icons.",
-              "additionalProperties": {
-                "$ref": "#/definitions/icon"
+        "description": "Entity platform domain (e.g. sensor, switch).",
+        "additionalProperties": { "$ref": "#/definitions/iconDefinition" }
+      }
+    },
+    "entity_component": {
+      "type": "object",
+      "description": "Default icons for an entity component. Only used by integrations that provide an entity platform; requires a `_` default entry.",
+      "additionalProperties": { "$ref": "#/definitions/iconDefinition" }
+    },
+    "services": {
+      "type": "object",
+      "description": "Service action icon definitions mapped by service action name. A bare string is shorthand for {\"service\": \"mdi:...\"}.",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/definitions/icon" },
+          {
+            "type": "object",
+            "properties": {
+              "service": { "$ref": "#/definitions/icon" },
+              "sections": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/definitions/icon" }
               }
-            }
-          },
-          "additionalProperties": false
-        }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "triggers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "trigger": { "$ref": "#/definitions/icon" } },
+        "additionalProperties": false
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "condition": { "$ref": "#/definitions/icon" } },
+        "additionalProperties": false
       }
     }
   },
+  "additionalProperties": false,
   "definitions": {
     "icon": {
       "type": "string",
-      "pattern": "^mdi:[a-z0-9-_]+$",
-      "description": "An MDI icon reference in the form mdi:icon-name. Lowercase letters, numbers, hyphen and underscore allowed."
+      "pattern": "^mdi:[a-z0-9-]+$",
+      "description": "A Material Design Icons name, e.g. mdi:air-filter."
+    },
+    "iconDefinition": {
+      "type": "object",
+      "description": "Icon for one translation_key: a default icon, optionally overridden per state, per numeric range, or per state attribute.",
+      "properties": {
+        "default": { "$ref": "#/definitions/icon" },
+        "state": {
+          "type": "object",
+          "description": "Icon per entity state. Must differ from the default icon.",
+          "additionalProperties": { "$ref": "#/definitions/icon" }
+        },
+        "range": {
+          "type": "object",
+          "description": "Icon per numeric threshold, keys must be numeric and in ascending order.",
+          "additionalProperties": { "$ref": "#/definitions/icon" }
+        },
+        "state_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "default": { "$ref": "#/definitions/icon" },
+              "state": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/definitions/icon" }
+              },
+              "range": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/definitions/icon" }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["default"],
+      "additionalProperties": false
+    },
+    "dataEntryIcons": {
+      "type": "object",
+      "description": "Icons for collapsible sections within a data entry flow step.",
+      "properties": {
+        "step": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "sections": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/definitions/icon" }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     }
-  },
-  "additionalProperties": false
+  }
 }

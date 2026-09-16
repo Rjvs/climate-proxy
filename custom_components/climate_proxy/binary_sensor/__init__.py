@@ -13,7 +13,7 @@ from .filter import ENTITY_DESCRIPTIONS as FILTER_DESCRIPTIONS, ClimateProxyFilt
 if TYPE_CHECKING:
     from custom_components.climate_proxy.data import ClimateProxyConfigEntry
     from homeassistant.core import HomeAssistant
-    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 # Combine all entity descriptions from different modules
 ENTITY_DESCRIPTIONS: tuple[BinarySensorEntityDescription, ...] = (
@@ -25,7 +25,7 @@ ENTITY_DESCRIPTIONS: tuple[BinarySensorEntityDescription, ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ClimateProxyConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the binary_sensor platform."""
     # Create connectivity sensors

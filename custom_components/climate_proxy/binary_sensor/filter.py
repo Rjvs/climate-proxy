@@ -19,13 +19,12 @@ ENTITY_DESCRIPTIONS = (
         key="filter_replacement",
         translation_key="filter_replacement",
         device_class=BinarySensorDeviceClass.PROBLEM,
-        icon="mdi:air-filter",
         has_entity_name=True,
     ),
 )
 
 
-class ClimateProxyFilterSensor(BinarySensorEntity, ClimateProxyEntity):
+class ClimateProxyFilterSensor(ClimateProxyEntity, BinarySensorEntity):
     """Filter replacement binary sensor class."""
 
     def __init__(

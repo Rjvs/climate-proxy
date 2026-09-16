@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from custom_components.climate_proxy.api import ClimateProxyApiClientError
-from custom_components.climate_proxy.const import LOGGER
+from custom_components.climate_proxy.const import DOMAIN, LOGGER
 from custom_components.climate_proxy.entity import ClimateProxyEntity
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberEntityDescription, NumberMode
 from homeassistant.const import PERCENTAGE
@@ -18,7 +18,6 @@ ENTITY_DESCRIPTIONS = (
     NumberEntityDescription(
         key="target_humidity",
         translation_key="target_humidity",
-        icon="mdi:water-percent",
         device_class=NumberDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
         native_min_value=30,
@@ -30,7 +29,7 @@ ENTITY_DESCRIPTIONS = (
 )
 
 
-class ClimateProxyHumidityNumber(NumberEntity, ClimateProxyEntity):
+class ClimateProxyHumidityNumber(ClimateProxyEntity, NumberEntity):
     """Target humidity number class."""
 
     def __init__(
@@ -60,6 +59,6 @@ class ClimateProxyHumidityNumber(NumberEntity, ClimateProxyEntity):
         except ClimateProxyApiClientError as exception:
             LOGGER.exception("Failed to set target humidity")
             raise HomeAssistantError(
-                translation_domain="climate_proxy",
+                translation_domain=DOMAIN,
                 translation_key="number_set_failed",
             ) from exception

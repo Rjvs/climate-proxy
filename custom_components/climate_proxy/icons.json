@@ -1,0 +1,73 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "api_connectivity": {
+        "default": "mdi:api"
+      },
+      "filter_replacement": {
+        "default": "mdi:air-filter"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "default": "mdi:restart"
+      }
+    },
+    "fan": {
+      "air_purifier": {
+        "default": "mdi:air-purifier"
+      }
+    },
+    "number": {
+      "target_humidity": {
+        "default": "mdi:water-percent"
+      }
+    },
+    "select": {
+      "fan_speed": {
+        "default": "mdi:fan-auto",
+        "state": {
+          "high": "mdi:fan-speed-3",
+          "low": "mdi:fan-speed-1",
+          "medium": "mdi:fan-speed-2"
+        }
+      }
+    },
+    "sensor": {
+      "air_quality_index": {
+        "default": "mdi:gauge"
+      },
+      "filter_life": {
+        "default": "mdi:percent"
+      },
+      "pm25": {
+        "default": "mdi:molecule"
+      },
+      "runtime": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "switch": {
+      "child_lock": {
+        "default": "mdi:lock-open",
+        "state": {
+          "on": "mdi:lock"
+        }
+      },
+      "led_display": {
+        "default": "mdi:led-off",
+        "state": {
+          "on": "mdi:led-on"
+        }
+      }
+    }
+  },
+  "services": {
+    "example_action": {
+      "service": "mdi:play"
+    },
+    "reload_data": {
+      "service": "mdi:refresh"
+    }
+  }
+}

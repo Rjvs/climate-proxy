@@ -16,7 +16,6 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key="air_quality_index",
         translation_key="air_quality_index",
-        icon="mdi:gauge",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.AQI,
         suggested_display_precision=0,
@@ -25,18 +24,16 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key="pm25",
         translation_key="pm25",
-        icon="mdi:molecule",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM25,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-        suggested_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
         suggested_display_precision=1,
         has_entity_name=True,
     ),
 )
 
 
-class ClimateProxyAirQualitySensor(SensorEntity, ClimateProxyEntity):
+class ClimateProxyAirQualitySensor(ClimateProxyEntity, SensorEntity):
     """Air quality sensor class."""
 
     def __init__(
@@ -105,8 +102,3 @@ class ClimateProxyAirQualitySensor(SensorEntity, ClimateProxyEntity):
             )
 
         return attributes
-
-    @property
-    def available(self) -> bool:
-        """Return if entity is available."""
-        return self.coordinator.last_update_success

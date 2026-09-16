@@ -27,13 +27,14 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.loader import async_get_loaded_integration
 
 from .api import ClimateProxyApiClient
-from .const import DOMAIN, LOGGER
+from .const import CONF_UPDATE_INTERVAL_HOURS, DEFAULT_UPDATE_INTERVAL_HOURS, DOMAIN, LOGGER
 from .coordinator import ClimateProxyDataUpdateCoordinator
 from .data import ClimateProxyData
 from .service_actions import async_setup_services
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
     from .data import ClimateProxyConfigEntry
 
@@ -51,7 +52,7 @@ PLATFORMS: list[Platform] = [
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
-async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """
     Set up the integration.
 
@@ -73,7 +74,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     For more information:
     https://developers.home-assistant.io/docs/dev_101_services
     """
-    await async_setup_services(hass)
+    async_setup_services(hass)
     return True
 
 
@@ -119,13 +120,18 @@ async def async_setup_entry(
         session=async_get_clientsession(hass),
     )
 
-    # Initialize coordinator with config_entry
+    # Initialize coordinator with config_entry. The update interval comes from the
+    # options flow so that changing it takes effect on the reload that follows.
+    update_interval_hours = entry.options.get(
+        CONF_UPDATE_INTERVAL_HOURS,
+        DEFAULT_UPDATE_INTERVAL_HOURS,
+    )
     coordinator = ClimateProxyDataUpdateCoordinator(
         hass=hass,
         logger=LOGGER,
         name=DOMAIN,
         config_entry=entry,
-        update_interval=timedelta(hours=1),
+        update_interval=timedelta(hours=float(update_interval_hours)),
         always_update=False,  # Only update entities when data actually changes
     )
 

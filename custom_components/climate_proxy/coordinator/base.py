@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from custom_components.climate_proxy.api import ClimateProxyApiClientAuthenticationError, ClimateProxyApiClientError
-from custom_components.climate_proxy.const import LOGGER
+from custom_components.climate_proxy.const import DOMAIN, LOGGER
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from custom_components.climate_proxy.data import ClimateProxyConfigEntry
 
 
-class ClimateProxyDataUpdateCoordinator(DataUpdateCoordinator):
+class ClimateProxyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """
     Class to manage fetching data from the API.
 
@@ -61,7 +61,7 @@ class ClimateProxyDataUpdateCoordinator(DataUpdateCoordinator):
         # self._device_id = device_info["id"]
         LOGGER.debug("Coordinator setup complete for %s", self.config_entry.entry_id)
 
-    async def _async_update_data(self) -> Any:
+    async def _async_update_data(self) -> dict[str, Any]:
         """
         Fetch data from API endpoint.
 
@@ -104,11 +104,11 @@ class ClimateProxyDataUpdateCoordinator(DataUpdateCoordinator):
             # Fetch data from API
             # In production, you could pass listening_contexts to optimize the API call:
             # return await self.config_entry.runtime_data.client.async_get_data(listening_contexts)
-            return await self.config_entry.runtime_data.client.async_get_data()
+            data = await self.config_entry.runtime_data.client.async_get_data()
         except ClimateProxyApiClientAuthenticationError as exception:
             LOGGER.warning("Authentication error - %s", exception)
             raise ConfigEntryAuthFailed(
-                translation_domain="climate_proxy",
+                translation_domain=DOMAIN,
                 translation_key="authentication_failed",
             ) from exception
         except ClimateProxyApiClientError as exception:
@@ -117,6 +117,12 @@ class ClimateProxyDataUpdateCoordinator(DataUpdateCoordinator):
             # if hasattr(exception, 'retry_after'):
             #     raise UpdateFailed(retry_after=exception.retry_after) from exception
             raise UpdateFailed(
-                translation_domain="climate_proxy",
+                translation_domain=DOMAIN,
                 translation_key="update_failed",
             ) from exception
+        if not isinstance(data, dict):
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="unexpected_response",
+            )
+        return data

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from custom_components.climate_proxy.api import ClimateProxyApiClientError
-from custom_components.climate_proxy.const import LOGGER
+from custom_components.climate_proxy.const import DOMAIN, LOGGER
 from custom_components.climate_proxy.entity import ClimateProxyEntity
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity, SwitchEntityDescription
 from homeassistant.const import EntityCategory
@@ -18,7 +18,6 @@ ENTITY_DESCRIPTIONS = (
     SwitchEntityDescription(
         key="child_lock",
         translation_key="child_lock",
-        icon="mdi:lock",
         device_class=SwitchDeviceClass.SWITCH,
         entity_category=EntityCategory.CONFIG,
         has_entity_name=True,
@@ -26,7 +25,6 @@ ENTITY_DESCRIPTIONS = (
     SwitchEntityDescription(
         key="led_display",
         translation_key="led_display",
-        icon="mdi:led-on",
         device_class=SwitchDeviceClass.SWITCH,
         entity_category=EntityCategory.CONFIG,
         has_entity_name=True,
@@ -35,7 +33,7 @@ ENTITY_DESCRIPTIONS = (
 )
 
 
-class ClimateProxySwitch(SwitchEntity, ClimateProxyEntity):
+class ClimateProxySwitch(ClimateProxyEntity, SwitchEntity):
     """Control switch class."""
 
     def __init__(
@@ -53,15 +51,6 @@ class ClimateProxySwitch(SwitchEntity, ClimateProxyEntity):
         """Return true if the switch is on."""
         return self._is_on
 
-    @property
-    def icon(self) -> str:
-        """Return dynamic icon based on state."""
-        if self.entity_description.key == "child_lock":
-            return "mdi:lock" if self._is_on else "mdi:lock-open"
-        if self.entity_description.key == "led_display":
-            return "mdi:led-on" if self._is_on else "mdi:led-off"
-        return self.entity_description.icon or "mdi:toggle-switch"
-
     async def async_turn_on(self, **_: Any) -> None:
         """Turn on the switch."""
         try:
@@ -75,7 +64,7 @@ class ClimateProxySwitch(SwitchEntity, ClimateProxyEntity):
         except ClimateProxyApiClientError as exception:
             LOGGER.exception("Failed to turn on %s", self.entity_description.key)
             raise HomeAssistantError(
-                translation_domain="climate_proxy",
+                translation_domain=DOMAIN,
                 translation_key="switch_turn_on_failed",
             ) from exception
 
@@ -92,6 +81,6 @@ class ClimateProxySwitch(SwitchEntity, ClimateProxyEntity):
         except ClimateProxyApiClientError as exception:
             LOGGER.exception("Failed to turn off %s", self.entity_description.key)
             raise HomeAssistantError(
-                translation_domain="climate_proxy",
+                translation_domain=DOMAIN,
                 translation_key="switch_turn_off_failed",
             ) from exception

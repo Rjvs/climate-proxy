@@ -5,9 +5,10 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from custom_components.climate_proxy.const import LOGGER
+from custom_components.climate_proxy.const import DOMAIN, LOGGER
 from custom_components.climate_proxy.entity import ClimateProxyEntity
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
+from homeassistant.exceptions import ServiceValidationError
 
 if TYPE_CHECKING:
     from custom_components.climate_proxy.coordinator import ClimateProxyDataUpdateCoordinator
@@ -26,14 +27,13 @@ ENTITY_DESCRIPTIONS = (
     SelectEntityDescription(
         key="fan_speed",
         translation_key="fan_speed",
-        icon="mdi:fan",
         options=[speed.value for speed in FanSpeed],
         has_entity_name=True,
     ),
 )
 
 
-class ClimateProxyFanSpeedSelect(SelectEntity, ClimateProxyEntity):
+class ClimateProxyFanSpeedSelect(ClimateProxyEntity, SelectEntity):
     """Fan speed select class."""
 
     def __init__(
@@ -60,18 +60,6 @@ class ClimateProxyFanSpeedSelect(SelectEntity, ClimateProxyEntity):
             return demo_speed
         return self._attr_current_option
 
-    @property
-    def icon(self) -> str:
-        """Return dynamic icon based on fan speed."""
-        current = self.current_option or FanSpeed.AUTO
-        if current == FanSpeed.LOW:
-            return "mdi:fan-speed-1"
-        if current == FanSpeed.MEDIUM:
-            return "mdi:fan-speed-2"
-        if current == FanSpeed.HIGH:
-            return "mdi:fan-speed-3"
-        return "mdi:fan-auto"
-
     async def async_select_option(self, option: str) -> None:
         """
         Change the selected option.
@@ -80,18 +68,20 @@ class ClimateProxyFanSpeedSelect(SelectEntity, ClimateProxyEntity):
         """
         LOGGER.debug("Setting fan speed to: %s", option)
 
-        if option not in [speed.value for speed in FanSpeed]:
-            LOGGER.error("Invalid fan speed: %s", option)
-            return
+        if option not in self.options:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_option",
+                translation_placeholders={"option": option},
+            )
 
         # In production: Call API to set fan speed
         # await self.coordinator.config_entry.runtime_data.client.async_set_fan_speed(option)
 
-        # Store in coordinator data so fan entity can read it
-        self.coordinator.data["demo_fan_speed"] = option
-
         self._attr_current_option = option
 
-        # Request coordinator refresh - simulates: API call → device updates → fetch new state
-        await self.coordinator.async_request_refresh()
-        LOGGER.info("Fan speed changed to: %s", option)
+        # Store in coordinator data so fan entity can read it
+        self.coordinator.async_set_updated_data(
+            {**self.coordinator.data, "demo_fan_speed": option},
+        )
+        LOGGER.debug("Fan speed changed to: %s", option)

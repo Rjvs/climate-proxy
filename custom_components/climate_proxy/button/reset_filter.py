@@ -18,7 +18,6 @@ ENTITY_DESCRIPTIONS = (
     ButtonEntityDescription(
         key="reset_filter",
         translation_key="reset_filter",
-        icon="mdi:restart",
         device_class=ButtonDeviceClass.RESTART,
         entity_category=EntityCategory.CONFIG,
         has_entity_name=True,
@@ -26,7 +25,7 @@ ENTITY_DESCRIPTIONS = (
 )
 
 
-class ClimateProxyButton(ButtonEntity, ClimateProxyEntity):
+class ClimateProxyButton(ClimateProxyEntity, ButtonEntity):
     """Reset filter button class."""
 
     def __init__(
@@ -52,13 +51,9 @@ class ClimateProxyButton(ButtonEntity, ClimateProxyEntity):
 
             # For demo: Store reset flag in coordinator data
             # The filter_life sensor will read this and show 100%
-            self.coordinator.data["demo_filter_reset"] = True
-
-            # Request a coordinator refresh - this simulates the real flow:
-            # 1. API call to device (commented out above)
-            # 2. Coordinator fetches updated data from device
-            # 3. All entities get updated with fresh data
-            await self.coordinator.async_request_refresh()
+            self.coordinator.async_set_updated_data(
+                {**self.coordinator.data, "demo_filter_reset": True},
+            )
 
             LOGGER.info("Filter timer reset successfully")
 

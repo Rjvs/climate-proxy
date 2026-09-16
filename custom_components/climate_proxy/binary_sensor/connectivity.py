@@ -21,13 +21,12 @@ ENTITY_DESCRIPTIONS = (
         translation_key="api_connectivity",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:api",
         has_entity_name=True,
     ),
 )
 
 
-class ClimateProxyConnectivitySensor(BinarySensorEntity, ClimateProxyEntity):
+class ClimateProxyConnectivitySensor(ClimateProxyEntity, BinarySensorEntity):
     """Connectivity sensor for climate_proxy."""
 
     def __init__(

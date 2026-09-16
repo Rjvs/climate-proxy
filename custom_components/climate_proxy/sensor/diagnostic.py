@@ -17,9 +17,7 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key="filter_life",
         translation_key="filter_life",
-        icon="mdi:percent",
         entity_category=EntityCategory.DIAGNOSTIC,
-        device_class=SensorDeviceClass.POWER_FACTOR,
         native_unit_of_measurement=PERCENTAGE,
         suggested_display_precision=0,
         state_class=SensorStateClass.MEASUREMENT,
@@ -28,7 +26,6 @@ ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key="runtime",
         translation_key="runtime",
-        icon="mdi:timer-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.HOURS,
@@ -39,7 +36,7 @@ ENTITY_DESCRIPTIONS = (
 )
 
 
-class ClimateProxyDiagnosticSensor(SensorEntity, ClimateProxyEntity):
+class ClimateProxyDiagnosticSensor(ClimateProxyEntity, SensorEntity):
     """Diagnostic sensor class for filter and runtime."""
 
     def __init__(
